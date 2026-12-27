@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   macos:
-    name: test (macos-latest)
+    name: lint and test (macos-latest)
     runs-on: macos-latest
     timeout-minutes: 10
     env: &zig-env
@@ -45,11 +45,14 @@ jobs:
           key: ${{ env.CACHE_PREFIX }}-${{ hashFiles('build.zig', 'src/**') }}
           restore-keys: ${{ env.CACHE_PREFIX }}-
 
+      - name: Lint
+        run: nix develop --no-update-lock-file -c zig build lint --summary all
+
       - name: Build and test on macOS
         run: nix develop --no-update-lock-file -c zig build install test
 
   linux:
-    name: lint and cross-compile (ubuntu-latest)
+    name: cross-compile (ubuntu-latest)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env: *zig-env
@@ -58,9 +61,6 @@ jobs:
       - *install-nix
       - *cache-nix
       - *cache-zig
-
-      - name: Lint
-        run: nix develop --no-update-lock-file -c zig build lint
 
       - name: Cross-compile for Windows
         run: nix develop --no-update-lock-file -c zig build install test-bin -Dtarget=x86_64-windows
