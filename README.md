@@ -31,16 +31,6 @@ zig build --release=safe
 ./zig-out/bin/pluview --help
 ```
 
-## Background
-
-I used to rely on standalone builds for quick UI checks. When I started
-writing my own plugin framework, adding standalone support just for that
-felt like overkill.
-
-Reloading the plugin in Bitwig Studio after every small UI tweak was
-tedious, so I built pluview, a tiny host with minimal dependencies and
-fast startup.
-
 ## License
 
 MIT.
