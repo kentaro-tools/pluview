@@ -25,7 +25,7 @@ pluview --state gain.state gain.clap
 Requires Zig 0.18.0-dev. 
 
 ```bash
-git clone https://github.com/szkkng/pluview.git
+git clone https://github.com/kentaro-tools/pluview.git
 cd pluview
 zig build --release=safe
 ./zig-out/bin/pluview --help
