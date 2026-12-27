@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.18.0-dev.1851+6d8f45aa1",
     .dependencies = .{
         .clap_zig = .{
-            .url = "git+https://github.com/szkkng/clap-zig#dee2ea21b930cceeb378b6ed4f99255323ac9b58",
+            .url = "git+https://github.com/kentaro-tools/clap-zig#dee2ea21b930cceeb378b6ed4f99255323ac9b58",
             .hash = "clap_zig-0.2.0-dev-R8InxPOqAADKaWHeguVU281B2c8Iv1VWaum6Y7ZAhnIe",
         },
         .rc = .{
