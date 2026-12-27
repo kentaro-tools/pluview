@@ -29,6 +29,11 @@ jobs:
       - &install-nix
         uses: cachix/install-nix-action@v32.1.1
 
+      - &cache-nix
+        uses: nix-community/cache-nix-action@v7.0.2
+        with:
+          primary-key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+
       - &cache-zig
         uses: actions/cache@v6.1.0
         env:
@@ -51,6 +56,7 @@ jobs:
     steps:
       - *checkout
       - *install-nix
+      - *cache-nix
       - *cache-zig
 
       - name: Lint
