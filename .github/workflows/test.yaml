@@ -14,19 +14,66 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.runner }}
+  macos:
+    name: test (macos-latest)
+    runs-on: macos-latest
     timeout-minutes: 10
+    env: &zig-env
+      ZIG_GLOBAL_CACHE_DIR: ${{ github.workspace }}/.zig-cache
     steps:
-      - uses: actions/checkout@v7.0.1
+      - &checkout
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: mlugg/setup-zig@v2.2.1
-      - run: zig build
-      - run: zig build test
-      - if: runner.os == 'macOS'
-        run: zig build lint
+
+      - &install-nix
+        uses: cachix/install-nix-action@v32.1.1
+
+      - &cache-zig
+        uses: actions/cache@v6.1.0
+        env:
+          CACHE_PREFIX: zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'build.zig.zon') }}
+        with:
+          path: |
+            .zig-cache
+            zig-pkg
+          key: ${{ env.CACHE_PREFIX }}-${{ hashFiles('build.zig', 'src/**') }}
+          restore-keys: ${{ env.CACHE_PREFIX }}-
+
+      - name: Build and test on macOS
+        run: nix develop --no-update-lock-file -c zig build install test
+
+  linux:
+    name: lint and cross-compile (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: *zig-env
+    steps:
+      - *checkout
+      - *install-nix
+      - *cache-zig
+
+      - name: Lint
+        run: nix develop --no-update-lock-file -c zig build lint
+
+      - name: Cross-compile for Windows
+        run: nix develop --no-update-lock-file -c zig build install test-bin -Dtarget=x86_64-windows
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-tests
+          path: zig-out/bin/pluview-tests.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  windows:
+    name: test (windows-latest)
+    needs: linux
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: windows-tests
+
+      - run: .\pluview-tests.exe

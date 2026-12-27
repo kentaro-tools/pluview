@@ -55,5 +55,7 @@
         buildInputs = [ pkgs.apple-sdk ];
         shellHook = useMacOSSDK;
       };
+
+      devShells.x86_64-linux.default = inputs.zig.devShells.x86_64-linux.nightly;
     };
 }

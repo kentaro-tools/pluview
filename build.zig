@@ -37,7 +37,7 @@ pub fn build(b: *std.Build) void {
             });
             app.addObjectFile(resources.getObjectFile());
         },
-        else => @panic("pluview requires macOS or Windows"),
+        else => {},
     }
 
     const exe = b.addExecutable(.{
@@ -50,9 +50,15 @@ pub fn build(b: *std.Build) void {
     run.addPassthruArgs();
     b.step("run", "Run pluview").dependOn(&run.step);
 
-    const unit_tests = b.addTest(.{ .root_module = app });
+    const unit_tests = b.addTest(.{
+        .name = "pluview-tests",
+        .root_module = app,
+    });
     const tests = b.addRunArtifact(unit_tests);
     b.step("test", "Run pluview tests").dependOn(&tests.step);
+
+    const install_tests = b.addInstallArtifact(unit_tests, .{});
+    b.step("test-bin", "Install the test binary without running it").dependOn(&install_tests.step);
 
     // Skip the lazy linter import at comptime when pluview is a dependency.
     if (@This() != @import("root").root) return;
